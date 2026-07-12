@@ -12,60 +12,60 @@ import (
 
 var (
 	climbingEntryFilePath = "./merged.csv"
-	db *sql.DB
-	dateFormatString = "2006-01-02"
+	db                    *sql.DB
+	dateFormatString      = "2006-01-02"
 )
 
 func nullFloat(s string) any {
-    if s == "" {
+	if s == "" {
 		return nil
 	}
 
-    v, _ := strconv.ParseFloat(s, 64)
-    return v
+	v, _ := strconv.ParseFloat(s, 64)
+	return v
 }
 
 func nullStr(s string) any {
-    if s == "" {
+	if s == "" {
 		return nil
 	}
 
-    return s
+	return s
 }
 
 func atoi(s string) any {
-    v, _ := strconv.Atoi(s)
-    return v
+	v, _ := strconv.Atoi(s)
+	return v
 }
 
 func executeStatement(stmt *sql.Stmt, r []string) {
 	stmt.Exec(
-            r[0],                     // entry_discipline
-            r[1],                     // entry_category
-            nullFloat(r[2]),          // entry_rank
-            nullFloat(r[3]),          // entry_qualification_rank
-            r[4],                     // entry_qualification_score
-            nullFloat(r[5]),          // entry_semi_final_rank
-            r[6],                     // entry_semi_final_score
-            nullFloat(r[7]),          // entry_final_rank
-            r[8],                     // entry_final_score
-            atoi(r[9]),               // athlete_id
-            r[10],                    // athlete_firstname
-            r[11],                    // athlete_lastname
-            r[12],                    // athlete_country
-            nullStr(r[13]),           // athlete_birthday
-            r[14],                    // athlete_gender
-            r[15],                    // athlete_paraclimbing_sport_class
-            nullFloat(r[16]),         // athlete_height
-            nullFloat(r[17]),         // athlete_speed_personal_best_score
-            nullStr(r[18]),           // athlete_speed_personal_best_date
-            r[19],                    // athlete_speed_personal_best_round
-            atoi(r[20]),              // event_id
-            r[21],                    // event_name
-            r[22],                    // event_start_date
-            r[23],                    // event_end_date
-            r[24],                    // event_location
-        )
+		r[0],             // entry_discipline
+		r[1],             // entry_category
+		nullFloat(r[2]),  // entry_rank
+		nullFloat(r[3]),  // entry_qualification_rank
+		r[4],             // entry_qualification_score
+		nullFloat(r[5]),  // entry_semi_final_rank
+		r[6],             // entry_semi_final_score
+		nullFloat(r[7]),  // entry_final_rank
+		r[8],             // entry_final_score
+		atoi(r[9]),       // athlete_id
+		r[10],            // athlete_firstname
+		r[11],            // athlete_lastname
+		r[12],            // athlete_country
+		nullStr(r[13]),   // athlete_birthday
+		r[14],            // athlete_gender
+		r[15],            // athlete_paraclimbing_sport_class
+		nullFloat(r[16]), // athlete_height
+		nullFloat(r[17]), // athlete_speed_personal_best_score
+		nullStr(r[18]),   // athlete_speed_personal_best_date
+		r[19],            // athlete_speed_personal_best_round
+		atoi(r[20]),      // event_id
+		r[21],            // event_name
+		r[22],            // event_start_date
+		r[23],            // event_end_date
+		r[24],            // event_location
+	)
 }
 
 func createTable(db *sql.DB) {
@@ -114,8 +114,8 @@ func insertData(rows [][]string) {
 
 	for _, r := range rows[1:] {
 		executeStatement(stmt, r)
-    }
-    tx.Commit()
+	}
+	tx.Commit()
 }
 
 func InitDBWithData() {
