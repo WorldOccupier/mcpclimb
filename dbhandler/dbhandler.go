@@ -13,7 +13,6 @@ import (
 var (
 	climbingEntryFilePath = "./merged.csv"
 	db                    *sql.DB
-	dateFormatString      = "2006-01-02"
 )
 
 func nullFloat(s string) any {
@@ -39,7 +38,11 @@ func atoi(s string) any {
 }
 
 func executeStatement(stmt *sql.Stmt, r []string) {
-	stmt.Exec(
+	if len(r) < 25 {
+		return
+	}
+
+	_, err := stmt.Exec(
 		r[0],             // entry_discipline
 		r[1],             // entry_category
 		nullFloat(r[2]),  // entry_rank
@@ -66,10 +69,13 @@ func executeStatement(stmt *sql.Stmt, r []string) {
 		r[23],            // event_end_date
 		r[24],            // event_location
 	)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error executing statement: %v\n", err)
+	}
 }
 
 func createTable(db *sql.DB) {
-	db.Exec(`CREATE TABLE climbing_entries (
+	_, err := db.Exec(`CREATE TABLE climbing_entries (
 		entry_discipline                TEXT NOT NULL,
 		entry_category                  TEXT NOT NULL,
 		entry_rank                      REAL,
@@ -96,6 +102,9 @@ func createTable(db *sql.DB) {
 		event_end_date                  TEXT NOT NULL,
 		event_location                  TEXT NOT NULL
 	)`)
+	if err != nil {
+		panic("Error while creating table: " + err.Error())
+	}
 }
 
 func insertData(rows [][]string) {
@@ -113,9 +122,16 @@ func insertData(rows [][]string) {
 	}
 
 	for _, r := range rows[1:] {
+		if len(r) < 25 {
+			continue
+		}
 		executeStatement(stmt, r)
 	}
-	tx.Commit()
+
+	err = tx.Commit()
+	if err != nil {
+		panic("Error while committing transaction: " + err.Error())
+	}
 }
 
 func InitDBWithData() {
@@ -168,7 +184,11 @@ func GetTopWinners() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer rows.Close()
+	defer func() {
+		if cerr := rows.Close(); cerr != nil {
+			fmt.Fprintf(os.Stderr, "error closing rows: %v\n", cerr)
+		}
+	}()
 
 	var result string
 	rank := 1
